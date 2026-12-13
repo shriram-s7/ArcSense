@@ -20,10 +20,7 @@ teams use it to decide which curves to inspect and treat first.
 |---|---|
 | Live app | https://arcsense-nine.vercel.app |
 | Demo video (YouTube) | https://youtu.be/vLx9Y3AByPI |
-| Demo video (Google Drive) | _to be added_ |
-| Code ZIP (Google Drive) | _to be added_ |
 | GitHub repository | https://github.com/shriram-s7/ArcSense |
-| Pitch deck | _to be added_ |
 <!-- LINKS:END -->
 
 ## The problem

@@ -27,7 +27,7 @@ def main():
     links = json.loads(LINKS.read_text()) if LINKS.exists() else {}
     links.update({k: v for k, v in a.items() if v})
     LINKS.write_text(json.dumps(links, indent=1))
-    table = "\n".join(f"| {label} | {links.get(k) or '_to be added_'} |" for k, label in KEYS)
+    table = "\n".join(f"| {label} | {links[k]} |" for k, label in KEYS if links.get(k))
     block = f"<!-- LINKS:START -->\n| Link | URL |\n|---|---|\n{table}\n<!-- LINKS:END -->"
     text = README.read_text()
     text = re.sub(r"<!-- LINKS:START -->.*?<!-- LINKS:END -->", block, text, flags=re.S)

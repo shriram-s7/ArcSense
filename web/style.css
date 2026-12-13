@@ -180,7 +180,9 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: v
 #top { gap: 12px; }
 .kpis { gap: 18px; }
 @media (max-width: 1420px) { .kpis .kpi:nth-child(2) { display: none; } }
-@media (max-width: 1280px) { .lbtn span { display: none; } .scenario .lbl { display: none; } }
+
 #top button, .seg button, .lbtn { white-space: nowrap; }
 @media (max-width: 1460px) { .scenario .lbl { display: none; } .brand { min-width: 0; } }
 @media (max-width: 1400px) { .brand .tag { display: none; } .kpi .l { font-size: 10px; } }
+@media (max-width: 1320px) { .lg { display: none; } .kpis { gap: 12px; } .kpi .v { font-size: 17px; } .seg button { padding: 6px 8px; } }
+@media (max-width: 1180px) { .kpis { display: none; } }

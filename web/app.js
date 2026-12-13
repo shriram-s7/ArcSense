@@ -9,6 +9,18 @@
   const cls = (c) => c["cls_" + S.scen] || "unknown";
   const gap = (c) => c["gap_" + S.scen];
 
+  // top-down car, pointing north (up)
+  const CAR_ICON = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="256" viewBox="0 0 128 256">
+      <defs><radialGradient id="g" cx="50%" cy="0%" r="60%"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
+      <path d="M20 4 L108 4 L84 60 L44 60 Z" fill="url(#g)"/>
+      <rect x="30" y="52" width="68" height="150" rx="22" fill="#ff5a4e" stroke="#ffffff" stroke-width="5"/>
+      <rect x="40" y="80" width="48" height="30" rx="8" fill="#1b2430"/>
+      <rect x="40" y="150" width="48" height="26" rx="8" fill="#1b2430"/>
+      <rect x="38" y="56" width="14" height="8" rx="3" fill="#fff6c8"/><rect x="76" y="56" width="14" height="8" rx="3" fill="#fff6c8"/>
+      <rect x="38" y="190" width="14" height="7" rx="3" fill="#7a0d0d"/><rect x="76" y="190" width="14" height="7" rx="3" fill="#7a0d0d"/>
+    </svg>`);
+
   // ---------------------------------------------------------------- map
   const BLANK = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0a0c0f" } }] };
   const map = new maplibregl.Map({ container: "map", style: BLANK, center: [78.15, 12.1], zoom: 9.3, pitch: 45,
@@ -50,10 +62,9 @@
       onClick: (i) => i.object && select(i.object, true), updateTriggers: { getElevation: S.scen, getFillColor: S.scen } }));
     if (S.drive && S.drive.pos) {
       const D = S.drive;
-      L.push(new deck.PathLayer({ id: "trail", data: [D.trail], getPath: (d) => d, getColor: [255, 255, 255, 200],
-        getWidth: 4, widthUnits: "pixels" }));
-      L.push(new deck.ScatterplotLayer({ id: "car", data: [D.pos], getPosition: (d) => d, getRadius: 9,
-        radiusUnits: "pixels", getFillColor: [255, 255, 255], getLineColor: [255, 90, 78], lineWidthMinPixels: 3, stroked: true }));
+      L.push(new deck.IconLayer({ id: "car", data: [D], getPosition: (d) => d.pos, billboard: true,
+        getIcon: () => ({ url: CAR_ICON, width: 128, height: 256, anchorY: 128 }), getSize: 84, sizeUnits: "pixels",
+        getAngle: (d) => -((d.heading || 0) - (map.getBearing() || 0)), updateTriggers: { getAngle: [D.heading, D.brg] } }));
     }
     overlay.setProps({ layers: L });
   }
@@ -341,6 +352,8 @@
     const ahead = pts[Math.min(n - 1, i + 8)];
     const brg = (Math.atan2((ahead[0] - pos[0]) * Math.cos((pos[1] * Math.PI) / 180), ahead[1] - pos[1]) * 180) / Math.PI;
     D.brg = D.brg === undefined ? brg : D.brg + ((((brg - D.brg + 540) % 360) - 180) * 0.08);
+    const nb = pts[Math.min(n - 1, i + 2)];
+    D.heading = (Math.atan2((nb[0] - pos[0]) * Math.cos((pos[1] * Math.PI) / 180), nb[1] - pos[1]) * 180) / Math.PI;
     map.jumpTo({ center: pos, bearing: D.brg, pitch: 68, zoom: 16.3 });
     // HUD
     $("hudSpeed").textContent = Math.round(v);
@@ -385,4 +398,80 @@
     if (S.drive) S.drive.rate = Number(b.dataset.v);
   });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") { stopDrive(); $("about").classList.add("hidden"); } });
+  // ---------------------------------------------------------------- guide bot (scripted walkthrough)
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const scen = (v) => $("scenario").querySelector(`[data-v="${v}"]`).click();
+  const STEPS = [
+    { t: null, x: "Hi, I'm <em>Arc</em>. I'll walk you through testing ArcSense in about two minutes. Click <em>Next</em> or press →." },
+    { t: "#kpis", x: "ArcSense screened every highway in Dharmapuri district from open map data. These counts come straight from the analysis." },
+    { t: "#rows .row", do: async () => { stopDrive(); scen("0"); const r = document.querySelector("#rows .row[data-id]"); r && r.click(); await sleep(1700); },
+      x: "I've opened the <em>#1 risk curve</em>. The list is ranked by how much faster a driver arrives than the curve can safely take." },
+    { t: "#detail .verdict", x: "The verdict: <em>arrival speed vs safe speed</em>. The red sign is the advisory speed to install before this curve." },
+    { t: "#detail .grid", x: "Radius measured from the map (with a confidence tag), safe speed from the IRC formula, and how far before the curve braking must start." },
+    { t: "#detail .chart", x: "White line: speed the driver carries. Green: the fastest speed that can still brake down to safe. <em>Red area</em>: already too fast to stop in time." },
+    { t: "#woBtn", x: "One click turns this curve into a <em>PDF work order</em> for the road department. Try it after the tour." },
+    { t: "#scenario", do: async () => { scen("20"); await sleep(400); },
+      x: "I switched drivers to <em>20 km/h over the limit</em>. Look at the Poor count at the top: more curves become dangerous." },
+    { t: "#filters", do: async () => { scen("0"); await sleep(300); },
+      x: "Back at the legal limit. Turn on <em>Field check</em> to see curves the map is too coarse to measure; ArcSense doesn't guess those." },
+    { t: "#hud", at: "tl", do: async () => { S.sel = null; renderDetail(); startDrive(0); await sleep(1500); },
+      x: "<em>Drive-through</em>: the car replays the simulated drive at the legal limit on a real highway. The gauge is its speed; the green tick is the next curve's safe speed." },
+    { t: "#hudNext", at: "tl", x: "It warns <em>400 m before</em> a risky curve and shows where braking must begin. Change the replay speed or the road on the right." },
+    { t: "#btnAbout", do: async () => { stopDrive(); await sleep(300); },
+      x: "<em>Method</em> lists every formula and its source, plus accuracy and the limits of the tool." },
+    { t: ".list-foot", x: "Export the full ranked list as <em>CSV</em> or a <em>district PDF report</em>. That's every feature tested. Thanks!" },
+  ];
+  const G = { i: -1, on: false };
+  async function goStep(i) {
+    if (i < 0 || i >= STEPS.length) return endGuide();
+    G.i = i;
+    const st = STEPS[i];
+    $("botNext").textContent = i === STEPS.length - 1 ? "Finish" : "Next";
+    $("botBack").disabled = i === 0;
+    $("botText").innerHTML = "…";
+    $("botStep").textContent = `${i + 1}/${STEPS.length}`;
+    if (st.do) await st.do();
+    if (G.i !== i) return;
+    $("botText").innerHTML = st.x;
+    placeBot(st.t ? document.querySelector(st.t) : null, st.at);
+  }
+  function placeBot(el, at) {
+    const bot = $("bot"), spot = $("spot"), W = innerWidth, H = innerHeight, bw = 340, bh = bot.offsetHeight || 150;
+    if (!el || !el.getClientRects().length) {
+      spot.classList.add("hidden");
+      bot.style.left = `${(W - bw) / 2}px`; bot.style.top = `${H / 2 - bh / 2}px`;
+      return;
+    }
+    const r = el.getBoundingClientRect(), p = 6;
+    spot.classList.remove("hidden");
+    Object.assign(spot.style, { left: `${r.left - p}px`, top: `${r.top - p}px`, width: `${r.width + 2 * p}px`, height: `${r.height + 2 * p}px` });
+    let x, y;
+    if (at === "tl") { x = 24; y = 96; }
+    else if (r.right + 16 + bw < W) { x = r.right + 16; y = r.top; }
+    else if (r.left - 16 - bw > 0) { x = r.left - 16 - bw; y = r.top; }
+    else { x = Math.min(Math.max(8, r.left), W - bw - 8); y = r.bottom + 14 + bh < H ? r.bottom + 14 : r.top - bh - 14; }
+    bot.style.left = `${x}px`; bot.style.top = `${Math.min(Math.max(8, y), H - bh - 8)}px`;
+  }
+  function startGuide() {
+    G.on = true; $("bot").classList.remove("hidden"); $("about").classList.add("hidden");
+    const n = document.querySelector(".nudge"); n && n.remove();
+    goStep(0);
+  }
+  function endGuide() { G.on = false; G.i = -1; $("bot").classList.add("hidden"); $("spot").classList.add("hidden"); }
+  $("btnGuide").onclick = startGuide;
+  $("botNext").onclick = () => goStep(G.i + 1);
+  $("botBack").onclick = () => goStep(G.i - 1);
+  $("botExit").onclick = endGuide;
+  window.addEventListener("keydown", (e) => {
+    if (!G.on) return;
+    if (e.key === "ArrowRight") goStep(G.i + 1);
+    if (e.key === "ArrowLeft") goStep(G.i - 1);
+    if (e.key === "Escape") endGuide();
+  });
+  window.addEventListener("resize", () => G.on && placeBot(STEPS[G.i].t ? document.querySelector(STEPS[G.i].t) : null, STEPS[G.i].at));
+  setTimeout(() => {
+    if (G.on) return;
+    const n = document.createElement("div"); n.className = "nudge"; n.textContent = "New here? Let Arc guide you →";
+    n.onclick = startGuide; document.body.appendChild(n); setTimeout(() => n.remove(), 12000);
+  }, 1800);
 })();

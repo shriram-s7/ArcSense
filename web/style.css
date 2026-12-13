@@ -137,3 +137,27 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: v
 @media (max-width: 1100px) { .kpis { display: none; } #list { width: 290px; } #detail { width: 360px; } }
 .clegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; color: var(--mute); padding: 4px 6px 2px; }
 .clegend i { display: inline-block; width: 10px; height: 3px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+
+/* guide bot */
+.guide-btn { display: inline-flex; align-items: center; gap: 6px; border-color: #ffb020 !important; color: #ffd27a; }
+.mini-bot { width: 12px; height: 12px; border-radius: 4px; background: #ff5a4e; box-shadow: inset 0 -4px 0 #10151c; display: inline-block; }
+#spot { position: fixed; z-index: 30; border: 2px solid #ffb020; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(3,5,8,.45), 0 0 24px rgba(255,176,32,.6); transition: all .55s cubic-bezier(.2,.8,.2,1); }
+#bot { position: fixed; z-index: 31; display: flex; gap: 10px; align-items: flex-start; width: 340px;
+  transition: left .7s cubic-bezier(.2,.8,.2,1), top .7s cubic-bezier(.2,.8,.2,1); }
+#bot .bot-face { flex: none; animation: bob 1.6s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(255,90,78,.45)); }
+#bot .eye { animation: blink 4s infinite; transform-origin: center; transform-box: fill-box; }
+#bot .ant { animation: glow 1.2s infinite alternate; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes glow { to { fill: #fff3c4; } }
+#bot .bubble { background: #10151c; border: 1px solid #ffb020; border-radius: 12px; padding: 10px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+#bot .bt { font-size: 11px; color: var(--mute); margin-bottom: 4px; }
+#bot .bt b { color: #ffd27a; }
+#botText { font-size: 13.5px; line-height: 1.45; }
+#botText em { color: #ffd27a; font-style: normal; }
+.bact { display: flex; gap: 6px; margin-top: 9px; }
+.bact button { background: #161b22; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12px; }
+#botExit { margin-left: auto; color: var(--mute); }
+.nudge { position: absolute; top: 74px; right: 120px; z-index: 8; background: #10151c; border: 1px solid #ffb020; color: #ffd27a;
+  padding: 7px 12px; border-radius: 10px; font-size: 12.5px; cursor: pointer; animation: bob 1.6s ease-in-out infinite; }

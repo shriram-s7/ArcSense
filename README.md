@@ -118,12 +118,52 @@ python tools/set_links.py --live <url> --youtube <url> --drive-video <url> --dri
 
 This updates `web/links.json` (the app footer) and the table at the top of this README.
 
-## Who would use it and what it takes to run
+## Who uses it, cost and pilot
 
-State Highways departments, NHAI road-safety cells and road-safety auditors. Run it per district on a laptop (minutes,
-open data, no licences), export the ranked list and the work orders, then verify the top curves on site and install
-the treatments. To keep it running after a pilot, re-run it when OSM data improves, and feed back site measurements
-and crash records to tune the thresholds.
+**Users:** State Highways departments, NHAI road-safety cells and road-safety auditors. Run ArcSense per district,
+export the ranked list and work orders, verify the top curves on site, then install treatments.
+
+**Rough cost (estimate):**
+
+| Item | Estimate | Basis |
+|---|---|---|
+| Screening a district with ArcSense | ≈ ₹0 per run | Open data (OpenStreetMap, terrain tiles), runs on a laptop in minutes |
+| Site check of a flagged curve | ≈ 1 engineer-day per 8–10 curves | Assumption; confirms radius, banking, sight distance |
+| Treatment kit, "poor" curve | ₹40,000–₹80,000 | 6–8 chevrons, 2 warning + advisory signs, ~10 delineator posts, studs and bar markings; Indian market rates of roughly ₹600–1,200 per sq ft for retro-reflective signs and ~₹450 per delineator post, plus installation |
+| Treatment kit, "fair" curve | ₹15,000–₹30,000 | Warning + advisory sign, delineators, markings |
+| Dharmapuri at the legal limit (77 poor, 32 fair) | ≈ ₹36–72 lakh | Sum of the above; before site checks remove false positives |
+
+**Expected effect:** US federal highway research found that chevrons on rural two-lane curves reduced fatal and
+injury crashes by about 16% and night-time crashes by about 25%, and that improved curve delineation had a
+benefit-cost ratio above 8:1. Indian results may differ; the pilot below measures them.
+
+**How impact is measured:**
+1. Spot speeds at each treated curve before and after (radar gun or GPS), target: arrival speed down to within
+   10 km/h of the safe speed (Lamm "good").
+2. Crashes, injuries and deaths at treated vs untreated flagged curves over 12–24 months (police / iRAD records),
+   using a before-after comparison with control curves.
+
+**Pilot:** one district with the State Highways department: field-check the top 30 flagged curves, treat the top 20,
+measure speeds after 1 month and crashes after 12 months.
+
+## Roadmap
+
+| Stage | What | Support needed |
+|---|---|---|
+| Now | Working PoC on Dharmapuri, live demo, open code | — |
+| Next 4 weeks | Field validation: satellite radius checks and GPS speed runs on the top curves; compare ranking with blackspot lists | Access to district blackspot / crash data |
+| 3–6 months | District pilot: treat top 20 curves, measure speed change | A highways department partner, treatment budget |
+| 6–12 months | Screen every Tamil Nadu district; add truck and two-wheeler speed profiles; banking from mobile surveys | Crash data access (iRAD), state-level adoption |
+| Beyond | Any Indian state: the method needs only open map data | National road-safety agency interest |
+
+## Team: The Elite
+
+| Member | Role |
+|---|---|
+| S Shriram | Lead: built the proof of concept (data pipeline, curve model, web app) and the demo |
+| Santhosh K | Field validation: satellite radius checks and GPS speed runs on flagged curves |
+| Suresh R | Data and cost: crash and blackspot data requests, treatment cost estimates |
+| Sidharthan H | Pilot and outreach: highways department and NHAI road-safety cell engagement |
 
 ## Credits
 

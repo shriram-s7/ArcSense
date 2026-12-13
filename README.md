@@ -13,7 +13,7 @@ teams use it to decide which curves to inspect and treat first.
 | Link | URL |
 |---|---|
 | Live app | https://arcsense-nine.vercel.app |
-| Demo video (YouTube) | _to be added_ |
+| Demo video (YouTube) | https://youtu.be/vLx9Y3AByPI |
 | Demo video (Google Drive) | _to be added_ |
 | Code ZIP (Google Drive) | _to be added_ |
 | GitHub repository | https://github.com/shriram-s7/ArcSense |

@@ -12,11 +12,11 @@ teams use it to decide which curves to inspect and treat first.
 <!-- LINKS:START -->
 | Link | URL |
 |---|---|
-| Live app | _to be added_ |
+| Live app | https://arcsense-nine.vercel.app |
 | Demo video (YouTube) | _to be added_ |
 | Demo video (Google Drive) | _to be added_ |
 | Code ZIP (Google Drive) | _to be added_ |
-| GitHub repository | _to be added_ |
+| GitHub repository | https://github.com/shriram-s7/arcsense |
 | Pitch deck | _to be added_ |
 <!-- LINKS:END -->
 

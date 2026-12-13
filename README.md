@@ -71,6 +71,20 @@ Most curves are low confidence because OpenStreetMap often maps a bend with only
 those **field check** rather than guessing a radius. Curves at road junctions are excluded from the ranking because
 they are turning movements, not through-curves.
 
+## Data and components
+
+| Data / component | Source | Cost |
+|---|---|---|
+| Road geometry (national, state and major district roads) | OpenStreetMap via Overpass API (ODbL) | Free |
+| Terrain elevation (road grade, terrain class) | AWS Terrain Tiles, SRTM-derived | Free |
+| Curve design constants (e, f) and terrain classes | Indian Roads Congress horizontal curve design | Public standard |
+| Speed limits used for the driver model | MoRTH S.O. 1522(E), 2018 (car limits) | Public |
+| Risk thresholds | Lamm et al. design-consistency criteria | Published method |
+| Analysis pipeline | Python: NumPy, SciPy, Pillow, requests | Open source |
+| Web app | deck.gl, MapLibre GL, jsPDF; hosted on Vercel | Free tier |
+
+Output data for Dharmapuri is in `web/data/` (`curves.json`, `roads.json`, `drives.json`, `summary.json`).
+
 ## Accuracy (reported honestly)
 
 | Check | Result |

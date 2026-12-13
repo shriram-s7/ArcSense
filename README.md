@@ -16,7 +16,7 @@ teams use it to decide which curves to inspect and treat first.
 | Demo video (YouTube) | _to be added_ |
 | Demo video (Google Drive) | _to be added_ |
 | Code ZIP (Google Drive) | _to be added_ |
-| GitHub repository | https://github.com/shriram-s7/arcsense |
+| GitHub repository | https://github.com/shriram-s7/ArcSense |
 | Pitch deck | _to be added_ |
 <!-- LINKS:END -->
 

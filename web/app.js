@@ -36,6 +36,8 @@
         style: { background: "#0e1116", color: "#e8edf2", border: "1px solid #232a33", borderRadius: "8px", fontSize: "12px" } };
     } });
   map.addControl(overlay);
+  let zt = 0;
+  map.on("zoom", () => { const n = performance.now(); if (S.curves.length && !S.drive && n - zt > 80) { zt = n; layers(); } });
   map.on("zoomend", () => S.curves.length && !S.drive && layers());
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
 
@@ -102,7 +104,7 @@
       const k = cls(c);
       const g = gap(c);
       return `<div class="row ${S.sel === c ? "sel" : ""}" data-id="${c.id}"><div class="rk">#${c.rank}</div>
-        <div><div class="rd">${c.road}</div><div class="sub">R ${fmt(c.radius_m)} m · safe ${fmt(c.v_safe)} km/h · ${c.terrain}</div></div>
+        <div><div class="rd">${c.road}</div><div class="sub">${c.radius_confidence === "low" ? (c.at_junction ? "at a junction" : "radius not measurable") : `R ${fmt(c.radius_m)} m · safe ${fmt(c.v_safe)} km/h`} · ${c.terrain}</div></div>
         <span class="badge ${k}">${g != null ? "+" + fmt(Math.max(0, g)) + " km/h" : "check"}</span></div>`;
     }).join("") || `<div class="row"><div></div><div class="sub">No curves match the filters.</div></div>`;
   }
@@ -116,7 +118,7 @@
   function select(c, fly) {
     S.sel = c;
     S.dir = c.worst_direction || Object.keys(c.directions)[0] || null;
-    renderDetail(); renderList(); layers();
+    renderDetail(); $("detail").scrollTop = 0; renderList(); layers();
     if (fly) map.flyTo({ center: c.center, zoom: 15.2, pitch: 55, duration: 1600 });
   }
 
@@ -137,10 +139,10 @@
           ${c.advisory_kmh ? `<div class="sign">${c.advisory_kmh}</div>` : ""}
           <div><div class="big" style="color:rgb(${COL[sc.cls]})">${sc.gap > 0 ? "+" : ""}${fmt(sc.gap)} km/h</div>
           <div class="t">A driver ${S.scen === "0" ? "at the speed limit" : "going " + S.scen + " km/h over the limit"} arrives at ${fmt(sc.v_approach)} km/h into a curve that is safe at ${fmt(c.v_safe)} km/h. <b>${LABEL[sc.cls]}</b> (Lamm criterion).</div></div></div>`
-      : `<div class="verdict"><div class="t">The map has too few points on this curve to measure its radius reliably. <b>Field check needed.</b></div></div>`}
+      : `<div class="verdict"><div class="t">${c.at_junction ? "This bend is at a road junction: a turning movement, not a through-curve. <b>Assess as a junction.</b>" : "The map has too few points on this curve to measure its radius reliably. <b>Field check needed.</b>"}</div></div>`}
       ${dirs.length > 1 ? `<div class="dirtabs">${dirs.map((x) => `<button data-d="${x}" class="${x === S.dir ? "on" : ""}">${x}</button>`).join("")}</div>` : ""}
       <div class="grid">
-        <div class="cell"><div class="l">Radius</div><div class="v">${fmt(c.radius_m)}<small> m</small><span class="conf ${c.radius_confidence}">${c.radius_confidence}</span></div></div>
+        <div class="cell"><div class="l">Radius</div><div class="v">${c.radius_confidence === "low" ? "–" : fmt(c.radius_m)}<small> m</small><span class="conf ${c.radius_confidence}">${c.radius_confidence}</span></div></div>
         <div class="cell"><div class="l">Deflection</div><div class="v">${fmt(c.deflection_deg)}<small>°</small></div></div>
         <div class="cell"><div class="l">Safe speed</div><div class="v">${fmt(c.v_safe)}<small> km/h</small></div></div>
         <div class="cell"><div class="l">Arrival speed</div><div class="v">${sc ? fmt(sc.v_approach) : "–"}<small> km/h</small></div></div>
@@ -228,6 +230,13 @@
   };
   function download(blob, name) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    toast(`Downloaded ${name}`);
+  }
+  function toast(msg) {
+    let el = document.querySelector(".toast");
+    if (!el) { el = document.createElement("div"); el.className = "toast"; document.body.appendChild(el); }
+    el.textContent = "✓ " + msg; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 3200);
   }
 
   function pdfHeader(doc, title) {
@@ -260,7 +269,7 @@
       `Generated ${new Date().toISOString().slice(0, 10)} by ArcSense.`, 186);
     doc.text(note, 12, y); y += note.length * 4 + 4;
     doc.text("Site visit:  ____ / ____ / ______     Inspected by: ______________________     Action taken: ______________________", 12, y);
-    doc.save(`ArcSense_work_order_${c.id}.pdf`);
+    doc.save(`ArcSense_work_order_${c.id}.pdf`); toast(`Work order saved: ArcSense_work_order_${c.id}.pdf`);
   }
   $("btnReport").onclick = () => {
     const { jsPDF } = window.jspdf; const doc = new jsPDF();
@@ -283,7 +292,7 @@
     });
     doc.setFontSize(8); doc.setTextColor(110);
     doc.text("Speeds in km/h. Gap = arrival speed at the legal limit minus curve design speed. Screening only; verify on site.", 12, 287);
-    doc.save(`ArcSense_${sm.district}_report.pdf`);
+    doc.save(`ArcSense_${sm.district}_report.pdf`); toast(`Report saved: ArcSense_${sm.district}_report.pdf`);
   };
 
   // ---------------------------------------------------------------- links + about

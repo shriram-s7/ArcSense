@@ -2,3 +2,5 @@ data_raw/
 __pycache__/
 *.pyc
 .vercel
+demo/
+*.mp4

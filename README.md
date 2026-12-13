@@ -2,6 +2,12 @@
 
 **Every dangerous curve, found before the crash.**
 
+<p>
+  <a href="https://arcsense-nine.vercel.app"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-arcsense--nine.vercel.app-FF5A4E?style=for-the-badge&logo=vercel&logoColor=white"></a>
+  <a href="https://youtu.be/vLx9Y3AByPI"><img alt="Watch the demo on YouTube" src="https://img.shields.io/badge/Watch_demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white"></a>
+  <a href="https://github.com/shriram-s7/ArcSense"><img alt="GitHub repository" src="https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
+
 Road Safety Hackathon 2027 (IIT Madras / PanIIT) · Theme: **Safer Speeds on Rural Roads and Highways**
 
 ArcSense screens every highway curve in a district from a desk, with no field survey. It uses open map data only.

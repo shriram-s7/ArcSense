@@ -297,14 +297,20 @@
 
   // ---------------------------------------------------------------- links + about
   function renderLinks() {
-    const L = S.links, items = [["live", "Live app"], ["video_youtube", "Demo video (YouTube)"], ["video_drive", "Demo video (Drive)"],
-      ["repo_drive", "Code (Drive)"], ["github", "GitHub"], ["deck", "Pitch deck"]];
-    $("links").innerHTML = `<span>Data: © OpenStreetMap contributors · Terrain: AWS Terrain Tiles</span><span class="sp"></span>` +
-      items.filter(([k]) => L[k]).map(([k, t]) => `<a href="${L[k]}" target="_blank" rel="noopener">${t}</a>`).join("");
+    const L0 = S.links;
+    if (L0.github) { $("lnkGit").href = L0.github; $("lnkGit").classList.remove("hidden"); }
+    const yt = L0.video_youtube || L0.video_drive;
+    if (yt) { $("lnkYt").href = yt; $("lnkYt").classList.remove("hidden"); }
+    $("links").innerHTML = `<span>Data: © OpenStreetMap contributors · Terrain: AWS Terrain Tiles</span>`;
   }
   function renderAbout() {
     const a = S.summary.assumptions, sm = S.summary, v = sm.validation || {};
-    $("aboutCard").innerHTML = `<h2>How ArcSense works</h2>
+    const L = S.links;
+    const btns = [L.live && `<a class="lbtn live" href="${L.live}" target="_blank" rel="noopener">Live demo</a>`,
+      L.github && `<a class="lbtn gh" href="${L.github}" target="_blank" rel="noopener">${$("lnkGit").innerHTML}</a>`,
+      (L.video_youtube || L.video_drive) && `<a class="lbtn yt" href="${L.video_youtube || L.video_drive}" target="_blank" rel="noopener">${$("lnkYt").innerHTML}</a>`]
+      .filter(Boolean).join("");
+    $("aboutCard").innerHTML = `<h2>How ArcSense works</h2><div class="about-links">${btns}</div>
       <p>ArcSense screens every highway curve in a district from a desk, using open map data only. It flags curves where a driver
       travelling at the speed limit arrives faster than the curve can safely be taken, and says what to fix first. It is a
       triage tool: it tells road-safety audit teams which curves to inspect on site first.</p>
@@ -428,7 +434,8 @@
     { t: "#hudNext", at: "tl", x: "It warns <em>400 m before</em> a risky curve and shows where braking must begin. Change the replay speed or the road on the right." },
     { t: "#btnAbout", do: async () => { stopDrive(); await sleep(300); },
       x: "<em>Method</em> lists every formula and its source, plus accuracy and the limits of the tool." },
-    { t: ".list-foot", x: "Export the full ranked list as <em>CSV</em> or a <em>district PDF report</em>. That's every feature tested. Thanks!" },
+    { t: ".list-foot", x: "Export the full ranked list as <em>CSV</em> or a <em>district PDF report</em>." },
+    { t: "#lnkGit", x: "The source code is on <em>GitHub</em>, and the <em>demo video</em> is right next to it. That's every feature tested. Thanks!" },
   ];
   const G = { i: -1, on: false };
   async function goStep(i) {

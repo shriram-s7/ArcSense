@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seg button { background: transparent; border: 0; padding: 6px 10px; font-size: 12.5px; color: var(--mute); }
 .seg button.on { background: #1d242d; color: var(--ink); }
 .seg.small button { padding: 4px 8px; font-size: 12px; }
-.topbtns { display: flex; gap: 8px; }
+.topbtns { display: flex; gap: 8px; align-items: center; }
 .topbtns button, .list-foot button, .act button, #btnStop {
   background: #161b22; border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; font-size: 13px; }
 button.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff; font-weight: 600; }
@@ -165,3 +165,22 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: v
   background: #10151c; border: 1px solid #2ecc9a; color: #c9f5e6; padding: 8px 14px; border-radius: 10px; font-size: 13px;
   transition: opacity .25s, transform .25s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* GitHub / YouTube buttons */
+.lbtn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  text-decoration: none; border: 1px solid; white-space: nowrap; transition: transform .12s, box-shadow .12s; }
+.lbtn:hover { transform: translateY(-1px); }
+.lbtn.gh { background: #f0f3f6; color: #0d1117; border-color: #f0f3f6; }
+.lbtn.gh:hover { box-shadow: 0 4px 16px rgba(240,243,246,.25); }
+.lbtn.yt { background: #1a0d0d; color: #fff; border-color: #ff3b3b; }
+.lbtn.yt:hover { box-shadow: 0 4px 16px rgba(255,0,0,.35); }
+.about-links { display: flex; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
+.about-links .lbtn { font-size: 14px; padding: 9px 14px; }
+.about-links .lbtn.live { background: #ff5a4e; border-color: #ff5a4e; color: #fff; }
+#top { gap: 12px; }
+.kpis { gap: 18px; }
+@media (max-width: 1420px) { .kpis .kpi:nth-child(2) { display: none; } }
+@media (max-width: 1280px) { .lbtn span { display: none; } .scenario .lbl { display: none; } }
+#top button, .seg button, .lbtn { white-space: nowrap; }
+@media (max-width: 1460px) { .scenario .lbl { display: none; } .brand { min-width: 0; } }
+@media (max-width: 1400px) { .brand .tag { display: none; } .kpi .l { font-size: 10px; } }

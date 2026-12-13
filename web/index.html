@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArcSense: Every dangerous curve, found before the crash</title>
+<meta name="description" content="ArcSense screens every highway curve in a district from open map data and flags curves where drivers arrive faster than the curve can safely take.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26 C4 12 14 6 28 6' stroke='%23ff5a4e' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header id="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="26" height="26"><path d="M4 26 C4 12 14 6 28 6" stroke="#ff5a4e" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="4" cy="26" r="3" fill="#ffb020"/></svg>
+    <div>
+      <div class="name">ArcSense</div>
+      <div class="tag">Every dangerous curve, found before the crash</div>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scenario">
+    <span class="lbl">Driver speed</span>
+    <div class="seg" id="scenario">
+      <button data-v="0" class="on">At limit</button>
+      <button data-v="10">+10 km/h</button>
+      <button data-v="20">+20 km/h</button>
+    </div>
+  </div>
+  <div class="topbtns">
+    <button id="btnDrive" class="primary">▶ Drive-through</button>
+    <button id="btnAbout">Method</button>
+  </div>
+</header>
+
+<aside id="list">
+  <div class="list-head">
+    <div class="h">Ranked curves</div>
+    <div class="chips" id="filters">
+      <button data-c="poor" class="on poor">Poor</button>
+      <button data-c="fair" class="on fair">Fair</button>
+      <button data-c="good" class="good">Good</button>
+      <button data-c="unknown" class="unknown">Field check</button>
+    </div>
+    <input id="search" placeholder="Search road (e.g. NH44)">
+  </div>
+  <div id="rows"></div>
+  <div class="list-foot">
+    <button id="btnCsv">Export CSV</button>
+    <button id="btnReport">District report PDF</button>
+  </div>
+</aside>
+
+<section id="detail" class="hidden"></section>
+
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="speedo"><svg viewBox="0 0 200 120" id="gauge"></svg><div class="spd"><span id="hudSpeed">0</span><small>km/h</small></div></div>
+  </div>
+  <div class="hud-mid">
+    <div class="hud-road" id="hudRoad"></div>
+    <div class="hud-next" id="hudNext"></div>
+  </div>
+  <div class="hud-right">
+    <select id="driveSel"></select>
+    <div class="seg small" id="driveRate">
+      <button data-v="20">20×</button><button data-v="40" class="on">40×</button><button data-v="80">80×</button>
+    </div>
+    <button id="btnStop">■ Stop</button>
+  </div>
+  <div class="alert hidden" id="hudAlert"></div>
+</div>
+
+<div id="legend">
+  <div><i class="sw poor"></i>Poor: arrival &gt; 20 km/h over safe speed</div>
+  <div><i class="sw fair"></i>Fair: 10–20 km/h over</div>
+  <div><i class="sw good"></i>Good: within 10 km/h</div>
+  <div><i class="sw unknown"></i>Map too coarse: field check</div>
+  <div class="note">Column height = speed gap · © OpenStreetMap contributors</div>
+</div>
+
+<footer id="links"></footer>
+
+<div id="about" class="modal hidden"><div class="card" id="aboutCard"></div></div>
+<div id="loading"><div class="spin"></div><div>Loading district analysis…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.2/dist.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
